@@ -1,19 +1,18 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const config = new DocumentBuilder()
-    .setTitle('API Docs')
-    .setDescription('The API description')
+    .setTitle('Auth API')
+    .setDescription('Authentication example with Swagger')
     .setVersion('1.0')
-    .addTag('api') // optional
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document); // Swagger will be available at /api
+  SwaggerModule.setup('api', app, document);
 
   await app.listen(3000);
 }

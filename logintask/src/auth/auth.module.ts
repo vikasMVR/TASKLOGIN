@@ -4,14 +4,14 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './jwt.strategy';
 import { LocalStrategy } from './local.strategy';
 import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service'; // 
+import { AuthService } from './auth.service'; 
 import { TasksService } from 'src/tasks/tasks.service';
 @Module({
   imports: [
     PassportModule,
     JwtModule.register({
       secret: 'your_jwt_secret',
-      signOptions: { expiresIn: '7d' },
+      signOptions: { expiresIn: '1h' },
     }),
   ],
   controllers: [AuthController],
