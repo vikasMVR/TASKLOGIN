@@ -1,49 +1,52 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { TasksService } from 'src/tasks/tasks.service';
+import { TasksService } from '../tasks/tasks.service';
+import { User, Role } from '../tasks/user.entity';
+
 @Injectable()
 export class AuthService {
   constructor(
-    private tasksService: TasksService,
-    private jwtService: JwtService,
+    private readonly tasksService: TasksService,
+    private readonly jwtService: JwtService,
   ) {}
 
-  async validateUser(username: string, pass: string): Promise<any> {
-    const user = await this.tasksService.findByUsername(username);
-    console.log('Found user:', user);
+  
+  async validateUser(username: string, password: string): Promise<User | null> {
+    const user = await this.tasksService.validateUser(username, password);
+    if (!user) return null;
+    return user; 
+  }
 
+  
+  async login(username: string, password: string) {
+    const user = await this.tasksService.validateUser(username, password);
     if (!user) {
-      console.log('User not found');
-      return null;
+      throw new UnauthorizedException('Invalid credentials'); // 401
     }
 
-    const passwordMatch = await bcrypt.compare(pass, user.password);
-    console.log('Password match:', passwordMatch);
-
-    if (passwordMatch) {
-      const { password, ...result } = user;
-      return result;
-    }
-
-    console.log('Password mismatch');
-    return null;
+    
+    const { password: _, ...result } = user;
+    const payload = { username: result.username, sub: result.id, role: result.role };
+    return { access_token: this.jwtService.sign(payload) };
   }
 
-  async login(user: any) {
-    const payload = { username: user.username, sub: user.id, role: user.role };
-    return {
-      access_token: this.jwtService.sign(payload),
-    };
-  }
-
-  async register(username: string, password: string, role: string) {
+  
+  async register(username: string, password: string, userRole: string) {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = await this.tasksService.create({
+
+    const newUser: User = {
+      id: Date.now(),
       username,
       password: hashedPassword,
-      role,
-    });
-    return newUser;
+      role:
+        userRole.toUpperCase() === 'TEACHER'
+          ? Role.TEACHER
+          : Role.STUDENT,
+    };
+
+    await this .tasksService.addUser(newUser);
+
+    return{message: 'User registered sucessfully'};
   }
 }

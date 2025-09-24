@@ -10,7 +10,6 @@ export class TasksService implements OnModuleInit {
   }
   private users: User[] = [];
 
-  constructor(private jwtService: JwtService) {}
 
   async onModuleInit() {
     await this.init();
@@ -34,7 +33,7 @@ export class TasksService implements OnModuleInit {
   }
 
   async findByUsername(username: string): Promise<User | undefined> {
-    return this.users.find((u) => u.username === username);
+    return this.users.find(u => u.username === username);
   }
 
  async validateUser(username: string, pass: string): Promise<any> {
@@ -56,5 +55,9 @@ export class TasksService implements OnModuleInit {
   
   console.log('Password mismatch');
   return null;
+}
+async addUser(user: User): Promise<void> {
+  this.users.push(user);
+  console.log('User added:', user.username);
 }
 }

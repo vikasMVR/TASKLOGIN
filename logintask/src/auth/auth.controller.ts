@@ -1,12 +1,11 @@
-import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LocalAuthGuard } from './local-auth.guard';
-import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  // ✅ Register new user
   @Post('register')
   async register(
     @Body('username') username: string,
@@ -16,15 +15,11 @@ export class AuthController {
     return this.authService.register(username, password, role);
   }
 
-  @UseGuards(LocalAuthGuard)
   @Post('login')
-  async login(@Request() req) {
-    return this.authService.login(req.user);
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Post('profile')
-  getProfile(@Request() req) {
-    return req.user;
+  async login(
+    @Body('username') username: string,
+    @Body('password') password: string,
+  ) {
+    return this.authService.login(username, password);
   }
 }
